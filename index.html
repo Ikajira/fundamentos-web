@@ -16,7 +16,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#0f1a17,#e6eee9);--mut:light-dark(#4b5a55,#a1b1aa);--line:light-dark(#dde5e1,#25312d);--card:light-dark(#f3f7f4,#151e1b);--acc:light-dark(#00695a,#7fd6b8);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--codebg:light-dark(#0f1f1b,#0a1210)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
+html{scroll-behavior:smooth;scroll-padding-top:52px}
+@media(min-width:900px) and (min-height:620px){html{scroll-snap-type:y mandatory}.hero,.slide,.recap{scroll-snap-align:start}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
@@ -24,8 +25,10 @@ button,select,input{font:inherit;font-size:16px}
 button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--acc)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .pri{background:var(--g);color:var(--lime);border-color:var(--g)}
-.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}.js .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+.js .rv:not(.demo)>*{opacity:0;transform:translateY(34px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}.js .rv.in:not(.demo)>*{opacity:1;transform:none}
+.js .rv>:nth-child(2){transition-delay:.08s}.js .rv>:nth-child(3){transition-delay:.16s}.js .rv>:nth-child(4){transition-delay:.24s}.js .rv>:nth-child(5){transition-delay:.32s}
+.js .demo.rv{opacity:0;transform:translateY(48px) scale(.96);transition:opacity .7s cubic-bezier(.2,.7,.2,1) .2s,transform .7s cubic-bezier(.2,.7,.2,1) .2s}.js .demo.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv,.js .rv>*{opacity:1!important;transform:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -73,12 +76,12 @@ button:hover{border-color:var(--acc)}button:focus-visible,a:focus-visible,input:
 .rail nav{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
 .rail a{flex:none;text-decoration:none;color:var(--mut);font-size:14px;padding:8px 12px;border-radius:999px;white-space:nowrap}
 .rail a.on{background:var(--g);color:var(--lime)}
-.bar{height:3px;background:var(--coral);width:0;transition:width .1s linear}
+.bar{height:3px;background:var(--coral);width:100%;transform:scaleX(0);transform-origin:left}
 </style>
 <div class="rail"><nav id="rail" aria-label="Etapas"></nav><div class="bar" id="bar"></div></div>
 
 <style>
-.slide{min-height:100vh;padding:clamp(36px,6vw,88px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;border-bottom:1px solid var(--line);max-width:1340px;margin:0 auto}
+.slide{min-height:calc(100vh - 52px);padding:clamp(36px,6vw,88px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;border-bottom:1px solid var(--line);max-width:1340px;margin:0 auto}
 .slide:nth-of-type(even){}
 .tag{font-size:14px;color:var(--acc);font-weight:600;margin-bottom:10px}
 .slide h2{font-size:clamp(32px,4.2vw,48px);margin-bottom:18px}
@@ -405,13 +408,13 @@ const ST=[['Internet e web','Internet é a rede; web é um serviço sobre ela.']
 $('rail').innerHTML=ST.map((s,i)=>`<a href="#s${i+1}" data-i="${i}">${i+1}. ${s[0]}</a>`).join('');
 $('rg').innerHTML=ST.map((s,i)=>`<a href="#s${i+1}"><b>${i+1}. ${s[0]}</b>${s[1]}</a>`).join('');
 
-const rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}}),{threshold:.15});
-document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%2?'.15s':'0s');rvObs.observe(el)});
+const rvObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.2});
+document.querySelectorAll('.rv').forEach(el=>rvObs.observe(el));
 const slides=[...document.querySelectorAll('.slide')];
 const links=[...$('rail').children];
-const actObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=slides.indexOf(e.target);links.forEach((a,j)=>a.classList.toggle('on',j===i));links[i].scrollIntoView({block:'nearest',inline:'nearest'})}}),{rootMargin:'-45% 0px -50% 0px'});
+const actObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=slides.indexOf(e.target);links.forEach((a,j)=>a.classList.toggle('on',j===i));const nv=$('rail'),a=links[i];nv.scrollTo({left:a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})}}),{rootMargin:'-45% 0px -50% 0px'});
 slides.forEach(s=>actObs.observe(s));
-const onScroll=()=>{const h=document.documentElement;$('bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'};
+let tick=false;const onScroll=()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{const h=document.documentElement;$('bar').style.transform='scaleX('+(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+')';tick=false})};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 const cur=()=>{let k=-1;slides.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});return k};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
